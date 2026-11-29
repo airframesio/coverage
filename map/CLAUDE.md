@@ -38,6 +38,7 @@ Airframes coverage map visualization built with Next.js, Deck.gl, MapLibre GL JS
 - src/lib/types/ - TypeScript types
 
 ## Notes
+- Patches come from api-server, not the coverage service: `GET /patches/stations` (every station's families, top patch and Pioneer tier, polled every 10 min) and `GET /stations/ident/:ident/patches` (the station card). `NEXT_PUBLIC_PATCHES_API_URL` defaults to https://api.airframes.io. When api-server serves none, the Patches controls and card section stay hidden. Mock patches only with `NEXT_PUBLIC_PATCHES_MOCK=1` or `#patches=mock` (`src/lib/patches/mock.ts`, art in `public/patches-mock/`, made with the patches generator). Pioneer diamonds are drawn in `layers/pioneer-layer.ts` (patch art is too detailed below 30 px); the selected Pioneer shows its radius ring.
 - maplibre-gl stays on 5.x: deck.gl 9.4's MapboxOverlay reads `map.transform`, which maplibre-gl 6 removed.
 - Source-type colors live in `src/lib/constants/colors.ts` (`sourceColor`); do not add per-component palettes.
 - Mode checkboxes (`ModeFilter`, `src/lib/constants/modes.ts`) send `modes=` only when some mode of the transport filter is unchecked; choosing All checks every mode again. They double as the marker color legend.
