@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { CoverageHex, CoveragePolygon, Station, CoverageStats, StationDensity, AllDensity } from '../types/coverage';
+import type { StationPatchSummary } from '../types/patches';
 
 interface CoverageState {
   hexData: CoverageHex[];
@@ -11,6 +12,8 @@ interface CoverageState {
   /** Every station's density together (Density view, no station), null until loaded */
   allDensityData: AllDensity | null;
   stations: Station[];
+  /** Every station's patches, by ident (null until loaded, or when api-server serves none) */
+  patchSummaries: Map<string, StationPatchSummary> | null;
   stats: CoverageStats | null;
   /** True only during the very first fetch (before we have any data) */
   initialLoading: boolean;
@@ -23,6 +26,7 @@ interface CoverageState {
   setDensityData: (data: StationDensity | null) => void;
   setAllDensityData: (data: AllDensity | null) => void;
   setStations: (stations: Station[]) => void;
+  setPatchSummaries: (summaries: StationPatchSummary[] | null) => void;
   setStats: (stats: CoverageStats) => void;
   setRefreshing: (refreshing: boolean) => void;
 }
@@ -34,6 +38,7 @@ export const useCoverageStore = create<CoverageState>((set) => ({
   densityData: null,
   allDensityData: null,
   stations: [],
+  patchSummaries: null,
   stats: null,
   initialLoading: true,
   refreshing: false,
@@ -44,6 +49,9 @@ export const useCoverageStore = create<CoverageState>((set) => ({
   setDensityData: (densityData) => set({ densityData }),
   setAllDensityData: (allDensityData) => set({ allDensityData }),
   setStations: (stations) => set({ stations }),
+  setPatchSummaries: (summaries) => set({
+    patchSummaries: summaries ? new Map(summaries.map((s) => [s.ident, s])) : null,
+  }),
   setStats: (stats) => set({ stats }),
   setRefreshing: (refreshing) => set({ refreshing }),
 }));

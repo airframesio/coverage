@@ -14,6 +14,7 @@ import StatsBar from './StatsBar';
 import TransportFilter from './TransportFilter';
 import TopStations from './TopStations';
 import OnlySelectedToggle from './OnlySelectedToggle';
+import PatchFilter from './PatchFilter';
 import { buildCoverageGeoJSON } from '@/lib/export-geojson';
 
 export default function ControlPanel() {
@@ -206,6 +207,7 @@ export default function ControlPanel() {
               <TransportFilter />
               <ModeFilter />
               <TimeSlider />
+              <PatchFilter />
               <CoverageLegend hasStation={hasStation} />
               <MapStyleSwitcher />
             </>

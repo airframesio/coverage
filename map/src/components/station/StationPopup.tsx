@@ -5,6 +5,7 @@ import type { Station, BearingSector } from '@/lib/types/coverage';
 import { sourceColor } from '@/lib/constants/colors';
 import { useUIStore } from '@/lib/stores/ui-store';
 import OnlySelectedToggle from '@/components/controls/OnlySelectedToggle';
+import StationPatches from './StationPatches';
 
 const API_URL = process.env.NEXT_PUBLIC_COVERAGE_API_URL || 'http://localhost:3002';
 
@@ -72,6 +73,8 @@ export default function StationPopup({ station, onClose }: Props) {
         <StatRow label="Confidence" value={station.confidence > 0 ? `${(station.confidence * 100).toFixed(0)}%` : '—'} />
         <StatRow label="Last Seen" value={formatRelativeTime(station.lastSeen)} />
       </div>
+
+      <StationPatches station={station} />
 
       {/* Polar coverage mini-chart */}
       {sectors && sectors.some(s => s.distance > 0) && (

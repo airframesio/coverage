@@ -14,6 +14,9 @@ import { createHexGridLayer } from './layers/hex-grid-layer';
 import { createPolygonLayer } from './layers/polygon-layer';
 import { createDensityLayer, createDensityOutlineLayer } from './layers/density-layer';
 import { createStationMarkersLayer } from './layers/station-markers-layer';
+import { createPioneerLayer, createPioneerRadiusLayer, type PioneerMarker } from './layers/pioneer-layer';
+import { fetchPatchSummaries } from '@/lib/patches/api';
+import { sourceLabel } from '@/lib/constants/colors';
 import ControlPanel from '@/components/controls/ControlPanel';
 import ConnectionBanner from '@/components/controls/ConnectionBanner';
 import ActivityTicker from '@/components/controls/ActivityTicker';
@@ -28,6 +31,8 @@ import { modesParam } from '@/lib/constants/modes';
 const POLL_INTERVAL = 10_000;
 const STATS_INTERVAL = 5_000;
 const ZOOM_DEBOUNCE = 800;
+// Patches change once a night; api-server caches them for 10 minutes
+const PATCHES_INTERVAL = 10 * 60_000;
 
 const API_URL = process.env.NEXT_PUBLIC_COVERAGE_API_URL || 'http://localhost:3002';
 
@@ -63,6 +68,8 @@ export default function CoverageMap() {
   const mapStyleId = useUIStore((s) => s.mapStyleId);
   const onlySelected = useUIStore((s) => s.onlySelected);
   const densityStyle = useUIStore((s) => s.densityStyle);
+  const showPioneers = useUIStore((s) => s.showPioneers);
+  const patchFamily = useUIStore((s) => s.patchFamily);
   const lightBasemap = LIGHT_MAP_STYLES.has(mapStyleId);
 
   const mapStyleUrl = MAP_STYLES.find((s) => s.id === mapStyleId)?.url ?? MAP_STYLES[0].url;
@@ -79,6 +86,8 @@ export default function CoverageMap() {
   const setStations = useCoverageStore((s) => s.setStations);
   const setStats = useCoverageStore((s) => s.setStats);
   const setRefreshing = useCoverageStore((s) => s.setRefreshing);
+  const patchSummaries = useCoverageStore((s) => s.patchSummaries);
+  const setPatchSummaries = useCoverageStore((s) => s.setPatchSummaries);
 
   const [h3Resolution, setH3Resolution] = useState(() => zoomToH3Resolution(viewState.zoom));
   const zoomDebounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -289,6 +298,21 @@ export default function CoverageMap() {
     return () => clearInterval(interval);
   }, [fetchCoverage, fetchStations, fetchPolygons, fetchDensity, fetchAllDensity, wantsPolygons, wantsDensity, wantsAllDensity]);
 
+  // Station patches (api-server), once stations are known and then every
+  // 10 minutes. Mock patches are built from the stations, so they wait for them
+  const haveStations = stations.length > 0;
+  useEffect(() => {
+    if (!haveStations) return;
+    let cancelled = false;
+    const load = async () => {
+      const data = await fetchPatchSummaries(useCoverageStore.getState().stations);
+      if (!cancelled) setPatchSummaries(data?.stations ?? null);
+    };
+    load();
+    const interval = setInterval(load, PATCHES_INTERVAL);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, [haveStations, setPatchSummaries]);
+
   // Stats on faster interval
   useEffect(() => {
     fetchStats();
@@ -300,6 +324,31 @@ export default function CoverageMap() {
 
   // "Only selected station" applies once there is a station to show
   const solo = onlySelected && focusStationId !== null;
+
+  // Stations shown as markers: the focused one alone, or those holding a
+  // patch of the chosen family
+  const markerStations = useMemo(() => {
+    if (solo) return stations.filter((s) => s.id === focusStationId);
+    if (patchFamily && patchSummaries) {
+      return stations.filter((s) => s.id === focusStationId
+        || patchSummaries.get(s.ident)?.families.includes(patchFamily));
+    }
+    return stations;
+  }, [stations, solo, focusStationId, patchFamily, patchSummaries]);
+
+  const pioneerMarkers = useMemo<PioneerMarker[]>(() => {
+    if (!showPioneers || !patchSummaries) return [];
+    const out: PioneerMarker[] = [];
+    for (const station of markerStations) {
+      if (station.latitude === 0 && station.longitude === 0) continue;
+      const pioneer = patchSummaries.get(station.ident)?.pioneer;
+      if (pioneer) out.push({ station, pioneer });
+    }
+    return out;
+  }, [showPioneers, patchSummaries, markerStations]);
+
+  // Diamonds grow as the map zooms in (whole zoom steps, not every frame)
+  const zoomStep = Math.floor(viewState.zoom);
 
   const layers = useMemo(() => {
     const result = [];
@@ -335,12 +384,12 @@ export default function CoverageMap() {
       const outline = polygonData.find((p) => p.stationId === focusStationId);
       if (outline) result.push(createDensityOutlineLayer(outline, lightBasemap));
     }
-    result.push(createStationMarkersLayer(
-      solo ? stations.filter((s) => s.id === focusStationId) : stations,
-      focusStationId,
-    ));
+    const focusPioneer = pioneerMarkers.find((p) => p.station.id === focusStationId);
+    if (focusPioneer) result.push(createPioneerRadiusLayer(focusPioneer));
+    result.push(createStationMarkersLayer(markerStations, focusStationId));
+    if (pioneerMarkers.length > 0) result.push(createPioneerLayer(pioneerMarkers, focusStationId, zoomStep));
     return result;
-  }, [mode, hexData, polygonData, densityData, allDensityData, allDensityKey, densityStyle, lightBasemap, stations, focusStationId, solo, timeWindow]);
+  }, [mode, hexData, polygonData, densityData, allDensityData, allDensityKey, densityStyle, lightBasemap, stations, focusStationId, solo, timeWindow, markerStations, pioneerMarkers, zoomStep]);
 
   const getTooltip = useCallback(({ object, layer }: PickingInfo) => {
     if (!object) return null;
@@ -366,6 +415,18 @@ export default function CoverageMap() {
         station.maxDistance > 0 ? `Range: ${station.maxDistance.toFixed(0)} km` : null,
       ].filter(Boolean);
       return { className: 'deck-tooltip', text: lines.join('\n') };
+    }
+
+    if (layer?.id === 'pioneer-diamonds') {
+      const { station, pioneer } = object as PioneerMarker;
+      return {
+        className: 'deck-tooltip',
+        text: [
+          `Pioneer · ${pioneer.label}`,
+          station.ident || `#${station.id}`,
+          `No other active ${sourceLabel(station.sourceType)} station within ${pioneer.label}`,
+        ].join('\n'),
+      };
     }
 
     if (layer?.id === 'coverage-density') {
@@ -405,7 +466,7 @@ export default function CoverageMap() {
   const onClick = useCallback((info: PickingInfo) => {
     // Showing one station: clicks on the map keep it (close its card or press
     // Esc to pick another)
-    if (onlySelected && focusStationId !== null && info.layer?.id !== 'station-markers') return;
+    if (onlySelected && focusStationId !== null && info.layer?.id !== 'station-markers' && info.layer?.id !== 'pioneer-diamonds') return;
     // A density cell belongs to the focused station; its tooltip says the rest
     if (info.layer?.id === 'coverage-density') return;
     // Density of all stations: a station is picked from its marker or the list.
@@ -413,8 +474,9 @@ export default function CoverageMap() {
     // on one would pick a station nobody meant to
     if (mode === 'density' && focusStationId === null
       && (info.layer?.id === 'coverage-density-all' || info.layer?.id === 'coverage-polygons')) return;
-    if (info.layer?.id === 'station-markers' && info.object) {
-      selectStation((info.object as Station).id);
+    if ((info.layer?.id === 'station-markers' || info.layer?.id === 'pioneer-diamonds') && info.object) {
+      const station = info.layer.id === 'pioneer-diamonds' ? (info.object as PioneerMarker).station : info.object as Station;
+      selectStation(station.id);
       setSelectedHex(null);
       setSelectedPolygon(null);
     } else if (info.layer?.id === 'coverage-hexgrid' && info.object) {

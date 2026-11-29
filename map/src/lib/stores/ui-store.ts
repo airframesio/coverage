@@ -5,6 +5,7 @@ import type { TimeWindowKey } from '../constants/time-windows';
 import type { MapStyleId } from '../constants/map-styles';
 import type { DensityStyle } from '../constants/density';
 import { MODES, type ModeKey } from '../constants/modes';
+import type { PatchFamily } from '../types/patches';
 
 interface ViewState {
   longitude: number;
@@ -35,6 +36,10 @@ interface UIState {
   onlySelected: boolean;
   /** Density view: colored bands, or one smooth gradient */
   densityStyle: DensityStyle;
+  /** Pioneer diamonds over the stations that hold the patch */
+  showPioneers: boolean;
+  /** Only stations holding a patch of this family (null: every station) */
+  patchFamily: PatchFamily | null;
   panelCollapsed: boolean;
   viewState: ViewState;
   flyToTarget: FlyToTarget | null;
@@ -54,6 +59,8 @@ interface UIState {
   setOnlySelected: (on: boolean) => void;
   toggleOnlySelected: () => void;
   setDensityStyle: (style: DensityStyle) => void;
+  toggleShowPioneers: () => void;
+  setPatchFamily: (family: PatchFamily | null) => void;
   setPanelCollapsed: (collapsed: boolean) => void;
   setViewState: (vs: ViewState) => void;
   flyTo: (target: FlyToTarget) => void;
@@ -77,6 +84,8 @@ export const useUIStore = create<UIState>()(
       polygonStationId: null,
       onlySelected: false,
       densityStyle: 'bands' as DensityStyle,
+      showPioneers: true,
+      patchFamily: null,
       panelCollapsed: false,
       viewState: {
         longitude: -40,
@@ -109,6 +118,8 @@ export const useUIStore = create<UIState>()(
       setOnlySelected: (onlySelected) => set({ onlySelected }),
       toggleOnlySelected: () => set((s) => ({ onlySelected: !s.onlySelected })),
       setDensityStyle: (densityStyle) => set({ densityStyle }),
+      toggleShowPioneers: () => set((s) => ({ showPioneers: !s.showPioneers })),
+      setPatchFamily: (patchFamily) => set({ patchFamily }),
       setPanelCollapsed: (panelCollapsed) => set({ panelCollapsed }),
       setViewState: (viewState) => set({ viewState }),
       flyTo: (flyToTarget) => set({ flyToTarget }),
@@ -130,6 +141,7 @@ export const useUIStore = create<UIState>()(
         mapStyleId: state.mapStyleId,
         onlySelected: state.onlySelected,
         densityStyle: state.densityStyle,
+        showPioneers: state.showPioneers,
       }),
       // A saved window may use a key that no longer exists (the one-month
       // window was once saved as '1M'). Map it across, or fall back to the default.
