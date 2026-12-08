@@ -5,6 +5,7 @@ import { cellArea } from 'h3-js';
 import { useCoverageStore } from '@/lib/stores/coverage-store';
 import { useUIStore } from '@/lib/stores/ui-store';
 import { sourceColor, sourceLabel } from '@/lib/constants/colors';
+import { modesForTransport } from '@/lib/constants/modes';
 
 export default function StatsBar() {
   const stats = useCoverageStore((s) => s.stats);
@@ -14,6 +15,13 @@ export default function StatsBar() {
   const lastUpdated = useCoverageStore((s) => s.lastUpdated);
   const timeWindow = useUIStore((s) => s.timeWindow);
   const flyTo = useUIStore((s) => s.flyTo);
+  const transportFilter = useUIStore((s) => s.transportFilter);
+  const selectedModes = useUIStore((s) => s.modes);
+  const setModes = useUIStore((s) => s.setModes);
+
+  // Modes of the current transport that are unticked: the counts below leave
+  // their stations out, so say so where the counts are.
+  const hiddenModes = modesForTransport(transportFilter).filter((m) => !selectedModes.includes(m));
 
   const totalMessages = stations.reduce((sum, s) => sum + s.messageCount, 0);
 
@@ -37,7 +45,7 @@ export default function StatsBar() {
       group.count += 1;
       groups.set(label, group);
     }
-    return [...groups.values()].sort((x, y) => y.count - x.count).slice(0, 5);
+    return [...groups.values()].sort((x, y) => y.count - x.count);
   }, [stations]);
 
   // Zoom to fit all stations
@@ -89,6 +97,24 @@ export default function StatsBar() {
         <Stat label="Messages" value={formatCount(totalMessages)} />
         <Stat label="msg/s" value={stats?.messagesPerSecond ?? 0} decimals={1} />
       </div>
+
+      {hiddenModes.length > 0 && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-[10px] font-mono"
+          style={{ background: 'rgba(251, 191, 36, 0.10)', boxShadow: 'inset 0 0 0 1px rgba(251, 191, 36, 0.35)' }}
+        >
+          <span className="text-amber-200">
+            Filtered: {hiddenModes.map((m) => sourceLabel(m)).join(', ')} hidden
+          </span>
+          <button
+            onClick={() => setModes(modesForTransport('all'))}
+            className="text-amber-300 hover:text-amber-100 underline underline-offset-2 transition-colors"
+          >
+            Show all
+          </button>
+        </div>
+      )}
 
       {/* Source type breakdown */}
       {sourceBreakdown.length > 0 && (

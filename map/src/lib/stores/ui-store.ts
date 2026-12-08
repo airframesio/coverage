@@ -137,7 +137,9 @@ export const useUIStore = create<UIState>()(
         mode: state.mode,
         timeWindow: state.timeWindow,
         transportFilter: state.transportFilter,
-        modes: state.modes,
+        // The mode checkboxes are not saved: an unticked mode left over from an
+        // earlier visit silently hid most stations (ACARS alone looked like the
+        // whole network). Shared links still carry them in `modes=`.
         mapStyleId: state.mapStyleId,
         onlySelected: state.onlySelected,
         densityStyle: state.densityStyle,
@@ -150,10 +152,8 @@ export const useUIStore = create<UIState>()(
         const savedKey: string | undefined = saved.timeWindow;
         const key = savedKey === '1M' ? '1mo' : savedKey;
         const timeWindow = TIME_WINDOWS.find((w) => w.key === key)?.key ?? current.timeWindow;
-        const modes = Array.isArray(saved.modes)
-          ? MODES.filter((m) => saved.modes!.includes(m))
-          : current.modes;
-        return { ...current, ...saved, timeWindow, modes };
+        // Older versions saved the modes; every visit now starts with all of them
+        return { ...current, ...saved, timeWindow, modes: current.modes };
       },
     }
   )
