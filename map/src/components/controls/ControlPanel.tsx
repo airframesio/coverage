@@ -130,6 +130,7 @@ export default function ControlPanel() {
           <span className="text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest leading-none self-center mt-[3px]">
             Coverage
           </span>
+          <a href="/guides" className="text-xs text-emerald-300 underline">Guides</a>
         </div>
 
         {/* Toolbar buttons */}

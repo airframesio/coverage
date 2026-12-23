@@ -1,12 +1,4 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const CoverageMap = dynamic(
-  () => import('@/components/map/CoverageMap'),
-  { ssr: false, loading: () => <div className="h-screen w-screen bg-zinc-950" /> }
-);
-
-export default function Home() {
-  return <CoverageMap />;
-}
+import MapClient from './MapClient';
+import { Schema } from './guides/shared';
+import { discovery } from '@/lib/discovery';
+export default function Home(){return <><MapClient/><Schema path="/" title={discovery.name} description={discovery.intro}/></>;}

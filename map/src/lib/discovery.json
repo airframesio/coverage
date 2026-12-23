@@ -1,0 +1,40 @@
+{
+  "name": "Airframes Coverage",
+  "origin": "https://coverage.airframes.io",
+  "accent": "#4fe3c2",
+  "intro": "Explore radio reception observed by the Airframes feeder network. Use aggregate hex cells, per-station directional polygons and reception density to understand what was actually received.",
+  "guides": [
+    {
+      "slug": "hex-grid",
+      "title": "Understanding the coverage hex grid",
+      "description": "Learn how H3 cells summarize observed reception across the network.",
+      "answer": "The Hex Grid view groups received positions into H3 geographic cells. Use the mode and time-window filters to examine the observations relevant to your station or area.",
+      "limitations": "An empty cell is not proof of no reception; use a consistent time window and radio mode when comparing cells. Observed reception is not a predictive RF propagation model.",
+      "source": "https://docs.airframes.io/docs/feeding/how"
+    },
+    {
+      "slug": "station-polygons",
+      "title": "Understanding directional station coverage",
+      "description": "Explore directional coverage polygons and compare station observations.",
+      "answer": "The polygon view shows directional reception coverage derived from received positions for each selected station. Select a station to inspect its coverage separately from the network.",
+      "limitations": "A polygon reflects observations over a selected window and is influenced by traffic, terrain and radio propagation. It does not guarantee reception everywhere inside the polygon.",
+      "source": "https://docs.airframes.io/docs/feeding/how"
+    },
+    {
+      "slug": "reception-density",
+      "title": "Using reception density to evaluate your feeder",
+      "description": "Inspect how receptions are distributed by location and time window.",
+      "answer": "The Density view reveals where reception is concentrated for the network or a selected station. Compare equivalent radio modes and windows before and after an antenna or station adjustment.",
+      "limitations": "Different aircraft or ship traffic patterns can change density independently of any antenna change. A successful comparison requires a representative observation period.",
+      "source": "https://docs.airframes.io/docs/getting_started"
+    },
+    {
+      "slug": "contribute",
+      "title": "How to contribute radio observations to Airframes",
+      "description": "Find setup resources for putting a receiver on the Airframes network.",
+      "answer": "Start with the official getting-started and feeding documentation. Set up a supported decoder such as xng or Airwaves OS and confirm that your station sends observations to Airframes.",
+      "limitations": "Coverage is based on actual received messages; an enabled feeder may not appear immediately, and the map is not a test of every hardware or network failure.",
+      "source": "https://docs.airframes.io/docs/getting_started"
+    }
+  ]
+}
