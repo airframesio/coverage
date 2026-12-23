@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 
 import { useEffect } from 'react';
 import Image from 'next/image';
@@ -132,7 +131,6 @@ export default function ControlPanel() {
           <span className="text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest leading-none self-center mt-[3px]">
             Coverage
           </span>
-          <Link href="/guides" className="text-xs text-emerald-300 underline">Guides</Link>
         </div>
 
         {/* Toolbar buttons */}
@@ -186,6 +184,9 @@ export default function ControlPanel() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Controls</span>
+              {/* Full document navigation prevents map hash timers from touching guide history. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/guides" className="text-xs text-emerald-300 underline">Guides</a>
               {(refreshing || initialLoading) && (
                 <div
                   className="w-1.5 h-1.5 rounded-full bg-emerald-400"
