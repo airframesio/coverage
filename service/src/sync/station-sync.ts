@@ -3,6 +3,15 @@ import type { StationMeta } from '../types/events.js';
 import { toStationId } from '../nats/parsers/station-id.js';
 import { jobStatus } from '../metrics/job-status.js';
 
+export const USER_AGENT = 'airframes-coverage/1 (+https://coverage.airframes.io)';
+
+/** Headers for main API requests: who we are and, when set, the API key. */
+export function mainApiHeaders(key: string = config.mainApiKey): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json', 'User-Agent': USER_AGENT };
+  if (key) headers['X-API-Key'] = key;
+  return headers;
+}
+
 /**
  * Periodically syncs station metadata from the main API.
  * Optionally enriches stations with coordinates from a production API
@@ -40,7 +49,7 @@ export class StationSync {
   /** Fetch production station data for coordinate enrichment (by ident matching) */
   private async fetchEnrichData(): Promise<void> {
     try {
-      const response = await fetch(`${config.stationEnrichUrl}/stations`);
+      const response = await fetch(`${config.stationEnrichUrl}/stations`, { headers: mainApiHeaders() });
       if (!response.ok) {
         console.error(`[StationSync] Enrich fetch failed: ${response.status}`);
         return;
@@ -77,7 +86,7 @@ export class StationSync {
 
   async sync(): Promise<void> {
     try {
-      const response = await fetch(`${config.mainApiUrl}/stations`);
+      const response = await fetch(`${config.mainApiUrl}/stations`, { headers: mainApiHeaders() });
       if (!response.ok) {
         console.error(`[StationSync] Failed to fetch stations: ${response.status}`);
         return;
@@ -163,7 +172,7 @@ export class StationSync {
    */
   private async syncMerges(): Promise<void> {
     try {
-      const response = await fetch(`${config.mainApiUrl}/stations/merges`);
+      const response = await fetch(`${config.mainApiUrl}/stations/merges`, { headers: mainApiHeaders() });
       if (!response.ok) {
         if (response.status !== 404) {
           console.error(`[StationSync] Failed to fetch station merges: ${response.status}`);

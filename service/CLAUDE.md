@@ -130,6 +130,7 @@ Airframes coverage aggregation service. Subscribes to NATS processed messages ac
 - NATS_URL - NATS server URL
 - NATS_JWT / NATS_NKEY_SEED - NATS auth
 - MAIN_API_URL - Main Airframes API (for station sync)
+- MAIN_API_KEY - API key sent as X-API-Key to MAIN_API_URL (the API refuses keyless requests; use an internal service key in production)
 - PORT - HTTP port (default 3002)
 - DATABASE_URL - PostgreSQL connection string
 - AREA_FEED_STATIONS - comma-separated idents of stations that relay an area feed (default `NCT`)
