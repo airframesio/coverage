@@ -15,7 +15,7 @@
     "@nats-io/transport-node": "^3.4.0",
     "geolib": "^4.0.2",
     "h3-js": "^4.5.0",
-    "hono": "^4.13.18",
+    "hono": "^4.13.28",
     "ioredis": "^6.0.0",
     "pg": "^8.23.1",
     "prom-client": "^15.1.3",
