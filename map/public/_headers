@@ -6,19 +6,19 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-# Next exports topic-specific OG PNGs without extensions.
-/guides/opengraph-image
+# Topic-specific share image cache policy.
+/guides/og-image.png
   Content-Type: image/png
   Cache-Control: public, max-age=3600
-/guides/hex-grid/opengraph-image
+/guides/hex-grid/og-image.png
   Content-Type: image/png
   Cache-Control: public, max-age=3600
-/guides/station-polygons/opengraph-image
+/guides/station-polygons/og-image.png
   Content-Type: image/png
   Cache-Control: public, max-age=3600
-/guides/reception-density/opengraph-image
+/guides/reception-density/og-image.png
   Content-Type: image/png
   Cache-Control: public, max-age=3600
-/guides/contribute/opengraph-image
+/guides/contribute/og-image.png
   Content-Type: image/png
   Cache-Control: public, max-age=3600

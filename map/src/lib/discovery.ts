@@ -6,9 +6,11 @@ export const guidePath = (slug: string) => '/guides/' + slug;
 export const numGuides = data.guides.length;
 export function meta(path: string, title: string, description: string): Metadata {
  const url = data.origin + path;
+ const image = {url: url + (path === '/about' ? '/../guides/og-image.png' : '/og-image.png'), width:1200, height:630,alt:title};
+ if (path === '/about') image.url = data.origin+'/guides/og-image.png';
  return {title, description, alternates:{canonical:url}, robots:{index:true,follow:true},
-   openGraph:{type:'website',siteName:data.name,title,description,url},
-   twitter:{card:'summary_large_image',title,description}};
+   openGraph:{type:'website',siteName:data.name,title,description,url,images:[image]},
+   twitter:{card:'summary_large_image',title,description,images:[image]}};
 }
 export function schema(path: string, title: string, description: string, article=false) {
  const url=data.origin+path;

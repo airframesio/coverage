@@ -7,7 +7,7 @@ for(const slug of ['',...site.guides.map(g=>'/'+g.slug)]) {
  const path='/guides'+slug;
  const html=await readFile('out'+path+'.html','utf8');
  const image=html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
- assert.ok(image&&image.startsWith(site.origin+path+'/opengraph-image'),path+' unique OG image');
+ assert.ok(image&&image.startsWith(site.origin+path+'/og-image.png'),path+' unique OG image');
  const png=await readFile('out'+new URL(image).pathname);
  assert.equal(png.readUInt32BE(16),1200);
  assert.equal(png.readUInt32BE(20),630);
