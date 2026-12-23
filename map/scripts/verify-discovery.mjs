@@ -3,6 +3,8 @@ import {readFile} from 'node:fs/promises';
 const site=JSON.parse(await readFile('src/lib/discovery.json','utf8'));
 const sitemap=await readFile('out/sitemap.xml','utf8');
 const hashes=new Set();
+const home=await readFile('out/index.html','utf8');
+assert.match(home,/<h1(?:>|\s)[^>]*>Airframes Coverage/);
 for(const slug of ['',...site.guides.map(g=>'/'+g.slug)]) {
  const path='/guides'+slug;
  const html=await readFile('out'+path+'.html','utf8');
