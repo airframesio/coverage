@@ -1,0 +1,10 @@
+# Airframes Coverage
+
+> Explore radio reception observed by the Airframes feeder network. Use aggregate hex cells, per-station directional polygons and reception density to understand what was actually received.
+
+## Guides
+
+- [Understanding the coverage hex grid](https://coverage.airframes.io/guides/hex-grid): Learn how H3 cells summarize observed reception across the network.
+- [Understanding directional station coverage](https://coverage.airframes.io/guides/station-polygons): Explore directional coverage polygons and compare station observations.
+- [Using reception density to evaluate your feeder](https://coverage.airframes.io/guides/reception-density): Inspect how receptions are distributed by location and time window.
+- [How to contribute radio observations to Airframes](https://coverage.airframes.io/guides/contribute): Find setup resources for putting a receiver on the Airframes network.

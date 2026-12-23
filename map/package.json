@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "build:static": "NEXT_OUTPUT=export next build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "discovery:verify": "node scripts/verify-discovery.mjs",
+    "postbuild:static": "node scripts/verify-discovery.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

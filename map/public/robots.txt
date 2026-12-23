@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /api/
+Sitemap: https://coverage.airframes.io/sitemap.xml

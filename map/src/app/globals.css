@@ -171,3 +171,12 @@
 .maplibregl-ctrl-attrib {
   display: none !important;
 }
+/* Public, server-rendered guides; keep interactive map sizing unchanged. */
+.discovery-page {height:100dvh;overflow:auto;margin:auto;max-width:920px;padding:clamp(24px,5vw,60px);line-height:1.6;color:#e4edf7;background:#0b1423;}
+.discovery-page h1 {font-size:clamp(1.9rem,4vw,3rem);font-weight:700;line-height:1.15;margin:1.5rem 0 1rem;}
+.discovery-page h2 {font-size:1.3rem;font-weight:600;margin:1.5rem 0 .6rem;}
+.discovery-page p {margin:.8rem 0;}
+.discovery-page ul {list-style:disc;padding-left:1.25rem;}
+.discovery-page li {margin:.7rem 0;}
+.discovery-page a {color: #9adaef;text-decoration:underline;}
+.discovery-page .discovery-open {display:inline-block;padding:.7rem 1rem;border:1px solid currentColor;border-radius:6px;}
