@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useEffect } from 'react';
 import Image from 'next/image';
 import { useUIStore } from '@/lib/stores/ui-store';
@@ -130,7 +132,7 @@ export default function ControlPanel() {
           <span className="text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest leading-none self-center mt-[3px]">
             Coverage
           </span>
-          <a href="/guides" className="text-xs text-emerald-300 underline">Guides</a>
+          <Link href="/guides" className="text-xs text-emerald-300 underline">Guides</Link>
         </div>
 
         {/* Toolbar buttons */}
