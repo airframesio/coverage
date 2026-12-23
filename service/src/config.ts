@@ -11,6 +11,9 @@ export const config = {
 
   // Main API (for station metadata sync)
   mainApiUrl: process.env.MAIN_API_URL || 'http://localhost:3001',
+  // API key sent as X-API-Key to MAIN_API_URL (and STATION_ENRICH_URL): the
+  // API refuses requests without one. Use an internal service key in production.
+  mainApiKey: process.env.MAIN_API_KEY || '',
 
   // Station sync interval (ms)
   stationSyncInterval: 60_000,

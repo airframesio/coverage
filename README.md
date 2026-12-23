@@ -42,6 +42,7 @@ cd service && docker compose up
 | `NATS_JWT` | | NATS JWT auth token |
 | `NATS_NKEY_SEED` | | NATS NKEY seed |
 | `MAIN_API_URL` | `http://localhost:3001` | Airframes main API (station sync) |
+| `MAIN_API_KEY` | | API key sent as `X-API-Key` to the main API, which refuses keyless requests |
 | `DEV_AUTO_TRUST_STATIONS` | `false` | Auto-trust unknown stations (dev only) |
 
 ### Map (`map/`)
